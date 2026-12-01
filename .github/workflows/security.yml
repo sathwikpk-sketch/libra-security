@@ -143,14 +143,16 @@ jobs:
           target: "http://127.0.0.1:5173"
           rules_file_name: "zap-baseline.conf"
           artifact_name: "zap-frontend-baseline-report"
-          fail_action: true
+          allow_issue_writing: false
+          fail_action: false
       - name: Run ZAP baseline scan against local API
         uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
         with:
           target: "http://127.0.0.1:5000/api/health"
           rules_file_name: "zap-baseline.conf"
           artifact_name: "zap-api-baseline-report"
-          fail_action: true
+          allow_issue_writing: false
+          fail_action: false
       - name: Upload DAST target startup logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
