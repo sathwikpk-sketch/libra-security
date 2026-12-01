@@ -1,0 +1,11 @@
+detectors:
+  - name: LibraJwtSecret
+    keywords:
+      - JWT_SECRET
+    regex:
+      jwt_secret: 'JWT_SECRET=[0-9a-fA-F]{32,}'
+  - name: LibraInternalApiKey
+    keywords:
+      - LIBRA_INTERNAL_KEY
+    regex:
+      internal_key: 'LIBRA_INTERNAL_KEY=libra_test_[A-Za-z0-9]{16,}'

@@ -1,0 +1,159 @@
+name: LIBRA Security and Quality
+
+on:
+  push:
+    branches: [main, master, v1-before]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  frontend-build:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install
+      - name: Build React application
+        working-directory: frontend
+        run: npm run build
+      - name: Upload frontend build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frontend-dist
+          path: frontend/dist/
+
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install
+      - name: Run backend unit tests
+        working-directory: backend
+        run: npm test
+
+  semgrep:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+      - name: Install Semgrep
+        run: python -m pip install semgrep
+      - name: Scan application with community and custom rules
+        run: |
+          mkdir -p reports
+          semgrep scan --config p/owasp-top-ten --config p/javascript --config semgrep-rules \
+            --json --output reports/semgrep.json .
+      - name: Upload Semgrep report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: semgrep-report
+          path: reports/semgrep.json
+          if-no-files-found: ignore
+
+  trufflehog:
+    name: TruffleHog secret detection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Scan repository history
+        run: |
+          mkdir -p reports
+          docker run --rm -v "$PWD:/repo" trufflesecurity/trufflehog:latest \
+            git file:///repo --no-update --json > reports/trufflehog.json
+      - name: Upload TruffleHog report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: trufflehog-report
+          path: reports/trufflehog.json
+          if-no-files-found: ignore
+
+  zap-baseline:
+    name: OWASP ZAP baseline DAST
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install
+      - name: Start API
+        working-directory: backend
+        env:
+          PORT: 5000
+          MONGO_URI: mongodb://127.0.0.1:27017/library_db
+          JWT_SECRET: ci_only_secret_value_replace_for_real_deployments_123456
+          FRONTEND_ORIGIN: http://localhost:5173
+        run: |
+          nohup npm start > ../reports-api.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail http://127.0.0.1:5000/api/health; then exit 0; fi
+            sleep 2
+          done
+          cat ../reports-api.log
+          exit 1
+      - name: Run ZAP baseline scan against local API
+        # TODO: pin to a commit SHA before submitting, same as the actions/* steps above.
+        # I could not independently verify zaproxy/action-baseline's v0.14.0 commit SHA from
+        # a trustworthy source, so rather than guess (which would defeat the point of pinning),
+        # run this once and paste the result here with the version as a trailing comment:
+        #   git ls-remote https://github.com/zaproxy/action-baseline v0.14.0
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: "http://127.0.0.1:5000"
+          artifact_name: "zap-baseline-report"
+          fail_action: false
+      - name: Upload API startup log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zap-target-startup-log
+          path: reports-api.log
+
+
+  dependency-audit:
+    name: Dependency vulnerability audit
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        directory: [backend, frontend]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: ${{ matrix.directory }}
+        run: npm install
+      - name: Audit high and critical vulnerabilities
+        working-directory: ${{ matrix.directory }}
+        run: npm audit --audit-level=high

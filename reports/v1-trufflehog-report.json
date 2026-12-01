@@ -1,0 +1,153 @@
+﻿[
+    {
+        "SourceMetadata":  {
+                               "Data":  {
+                                            "Filesystem":  {
+                                                               "file":  "backend\\.env",
+                                                               "line":  3
+                                                           }
+                                        }
+                           },
+        "SourceID":  1,
+        "SourceType":  15,
+        "SourceName":  "trufflehog - filesystem",
+        "DetectorType":  904,
+        "DetectorName":  "CustomRegex",
+        "DetectorDescription":  "This is a user-defined detector with no description provided.",
+        "DecoderName":  "PLAIN",
+        "Verified":  false,
+        "VerificationFromCache":  false,
+        "Raw":  "JWT_SECRET=8f6b4c2d9a1e7f305b8c4d6a2e9f1b7c5d3a8e6f0b2c4d9a7e1f5b3c8d6a2e9f",
+        "RawV2":  "",
+        "Redacted":  "",
+        "ExtraData":  {
+                          "name":  "LibraJwtSecret"
+                      },
+        "StructuredData":  null,
+        "SecretParts":  {
+                            "jwt_secret":  "JWT_SECRET=8f6b4c2d9a1e7f305b8c4d6a2e9f1b7c5d3a8e6f0b2c4d9a7e1f5b3c8d6a2e9f"
+                        }
+    },
+    {
+        "SourceMetadata":  {
+                               "Data":  {
+                                            "Filesystem":  {
+                                                               "file":  "security-lab\\baseline-only\\fake-secret.env",
+                                                               "line":  4
+                                                           }
+                                        }
+                           },
+        "SourceID":  1,
+        "SourceType":  15,
+        "SourceName":  "trufflehog - filesystem",
+        "DetectorType":  904,
+        "DetectorName":  "CustomRegex",
+        "DetectorDescription":  "This is a user-defined detector with no description provided.",
+        "DecoderName":  "PLAIN",
+        "Verified":  false,
+        "VerificationFromCache":  false,
+        "Raw":  "LIBRA_INTERNAL_KEY=libra_test_DemoFixture9876543210",
+        "RawV2":  "",
+        "Redacted":  "",
+        "ExtraData":  {
+                          "name":  "LibraInternalApiKey"
+                      },
+        "StructuredData":  null,
+        "SecretParts":  {
+                            "internal_key":  "LIBRA_INTERNAL_KEY=libra_test_DemoFixture9876543210"
+                        }
+    },
+    {
+        "SourceMetadata":  {
+                               "Data":  {
+                                            "Filesystem":  {
+                                                               "file":  "security-lab\\baseline-only\\fake-secret.env",
+                                                               "line":  3
+                                                           }
+                                        }
+                           },
+        "SourceID":  1,
+        "SourceType":  15,
+        "SourceName":  "trufflehog - filesystem",
+        "DetectorType":  904,
+        "DetectorName":  "CustomRegex",
+        "DetectorDescription":  "This is a user-defined detector with no description provided.",
+        "DecoderName":  "PLAIN",
+        "Verified":  false,
+        "VerificationFromCache":  false,
+        "Raw":  "JWT_SECRET=8f6b4c2d9a1e7f305b8c4d6a2e9f1b7c5d3a8e6f0b2c4d9a7e1f5b3c8d6a2e9f",
+        "RawV2":  "",
+        "Redacted":  "",
+        "ExtraData":  {
+                          "name":  "LibraJwtSecret"
+                      },
+        "StructuredData":  null,
+        "SecretParts":  {
+                            "jwt_secret":  "JWT_SECRET=8f6b4c2d9a1e7f305b8c4d6a2e9f1b7c5d3a8e6f0b2c4d9a7e1f5b3c8d6a2e9f"
+                        }
+    },
+    {
+        "SourceMetadata":  {
+                               "Data":  {
+                                            "Filesystem":  {
+                                                               "file":  "security-lab\\baseline-only\\fake-secret.env",
+                                                               "line":  6
+                                                           }
+                                        }
+                           },
+        "SourceID":  1,
+        "SourceType":  15,
+        "SourceName":  "trufflehog - filesystem",
+        "DetectorType":  895,
+        "DetectorName":  "MongoDB",
+        "DetectorDescription":  "MongoDB is a NoSQL database that uses a document-oriented data model. MongoDB credentials can be used to access and manipulate the database.",
+        "DecoderName":  "PLAIN",
+        "Verified":  false,
+        "VerificationFromCache":  false,
+        "Raw":  "mongodb+srv://demo_user:FakePass123456@example-cluster.mongodb.net/library_db",
+        "RawV2":  "",
+        "Redacted":  "",
+        "ExtraData":  {
+                          "database":  "library_db",
+                          "host":  "example-cluster.mongodb.net",
+                          "rotation_guide":  "https://howtorotate.com/docs/tutorials/mongo/",
+                          "username":  "demo_user"
+                      },
+        "StructuredData":  null,
+        "SecretParts":  {
+                            "key":  "mongodb+srv://demo_user:FakePass123456@example-cluster.mongodb.net/library_db"
+                        }
+    },
+    {
+        "SourceMetadata":  {
+                               "Data":  {
+                                            "Filesystem":  {
+                                                               "file":  "security-lab\\baseline-only\\fake-secret.env",
+                                                               "line":  5
+                                                           }
+                                        }
+                           },
+        "SourceID":  1,
+        "SourceType":  15,
+        "SourceName":  "trufflehog - filesystem",
+        "DetectorType":  968,
+        "DetectorName":  "Postgres",
+        "DetectorDescription":  "Postgres connection string containing credentials",
+        "DecoderName":  "PLAIN",
+        "Verified":  false,
+        "VerificationFromCache":  false,
+        "Raw":  "postgres://demo_user:FakePass123456@db.example.local:5432",
+        "RawV2":  "postgres://demo_user:FakePass123456@db.example.local:5432",
+        "Redacted":  "",
+        "ExtraData":  {
+                          "database":  "library_db",
+                          "host":  "db.example.local:5432",
+                          "sslmode":  "\u003cunset\u003e",
+                          "username":  "demo_user"
+                      },
+        "StructuredData":  null,
+        "SecretParts":  {
+                            "connection_string":  "postgres://demo_user:FakePass123456@db.example.local:5432"
+                        }
+    }
+]
