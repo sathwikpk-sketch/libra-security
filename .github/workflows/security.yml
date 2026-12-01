@@ -80,7 +80,9 @@ jobs:
       - name: Scan repository history
         run: |
           mkdir -p reports
-          docker run --rm -v "$PWD:/repo" ghcr.io/trufflesecurity/trufflehog@sha256:2ec535840f860aa27f11fee20222fb790326ecd66325c96bd49d02ec6af46eca \
+          git branch -f "${{ github.ref_name }}" HEAD
+          git clone --single-branch --branch "${{ github.ref_name }}" "file://$PWD" /tmp/trufflehog-repo
+          docker run --rm -v "/tmp/trufflehog-repo:/repo" ghcr.io/trufflesecurity/trufflehog@sha256:2ec535840f860aa27f11fee20222fb790326ecd66325c96bd49d02ec6af46eca \
             git file:///repo --no-update --fail --json > reports/trufflehog.json
       - name: Upload TruffleHog report
         if: always()
