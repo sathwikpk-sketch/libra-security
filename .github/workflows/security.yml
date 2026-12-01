@@ -1,4 +1,4 @@
-name: LIBRA Security and Quality
+name: LIBRA v1 (Before Fix) - Security Baseline
 
 on:
   push:
