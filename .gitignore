@@ -12,3 +12,6 @@ dist/
 coverage/
 reports/*.json
 reports/*.html
+*.tar
+trivy-secret-lab/
+trivy-config-lab/

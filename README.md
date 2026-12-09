@@ -195,3 +195,8 @@ See `FINAL_SECURITY_VERIFICATION.md`, `AUDIT_RECHECK_2026-11-25.md`, and `ZAP_RE
 
 ## Security verification status
 This release includes hardening changes and scripts for Semgrep, TruffleHog and OWASP ZAP. It does not contain fabricated scan reports or claim that live scans returned zero findings. Follow `FINAL_SECURITY_VERIFICATION.md` and `ZAP_RESCAN_STEPS.md` to run fresh scans. The previous local frontend install reported 4 npm audit vulnerabilities (3 moderate, 1 high); inspect and resolve those advisories before claiming the dependency audit is clean. The exposed Atlas credential must be rotated before use.
+
+
+## Docker (Sprint 2)
+
+See [`docs/DOCKER.md`](docs/DOCKER.md). Quick start: `copy .env.example .env`, set `JWT_SECRET` and `ADMIN_PASSWORD`, then `docker compose up -d --build` and open http://localhost:8080.
