@@ -13,3 +13,9 @@ variable "bucket_name" {
   description = "Globally unique S3 bucket name for Libra documents"
   type        = string
 }
+
+variable "admin_cidr" {
+  description = "Trusted administrator CIDR block for SSH access"
+  type        = string
+  default     = "203.0.113.10/32"
+}

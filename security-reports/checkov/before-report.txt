@@ -1,0 +1,195 @@
+terraform scan results:
+
+Passed checks: 0, Failed checks: 6, Skipped checks: 0
+
+Check: CKV_AWS_79: "Ensure Instance Metadata Service Version 1 is not enabled"
+	FAILED for resource: aws_instance.libra
+	File: /compute.tf:2-24
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-general-31
+
+		2  | resource "aws_instance" "libra" {
+		3  |   ami                         = var.ami_id
+		4  |   instance_type               = var.instance_type
+		5  |   subnet_id                   = aws_subnet.public.id
+		6  |   vpc_security_group_ids      = [aws_security_group.libra_web.id]
+		7  |   associate_public_ip_address = true
+		8  |   monitoring                  = false
+		9  | 
+		10 |   root_block_device {
+		11 |     volume_size = 20
+		12 |     volume_type = "gp3"
+		13 |     encrypted   = false
+		14 |   }
+		15 | 
+		16 |   metadata_options {
+		17 |     http_endpoint = "enabled"
+		18 |     http_tokens   = "optional"
+		19 |   }
+		20 | 
+		21 |   tags = {
+		22 |     Name = "libra-server"
+		23 |   }
+		24 | }
+
+Check: CKV_AWS_8: "Ensure all data stored in the Launch configuration or instance Elastic Blocks Store is securely encrypted"
+	FAILED for resource: aws_instance.libra
+	File: /compute.tf:2-24
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/general-13
+
+		2  | resource "aws_instance" "libra" {
+		3  |   ami                         = var.ami_id
+		4  |   instance_type               = var.instance_type
+		5  |   subnet_id                   = aws_subnet.public.id
+		6  |   vpc_security_group_ids      = [aws_security_group.libra_web.id]
+		7  |   associate_public_ip_address = true
+		8  |   monitoring                  = false
+		9  | 
+		10 |   root_block_device {
+		11 |     volume_size = 20
+		12 |     volume_type = "gp3"
+		13 |     encrypted   = false
+		14 |   }
+		15 | 
+		16 |   metadata_options {
+		17 |     http_endpoint = "enabled"
+		18 |     http_tokens   = "optional"
+		19 |   }
+		20 | 
+		21 |   tags = {
+		22 |     Name = "libra-server"
+		23 |   }
+		24 | }
+
+Check: CKV_AWS_62: "Ensure IAM policies that allow full "*-*" administrative privileges are not created"
+	FAILED for resource: aws_iam_role_policy.libra
+	File: /iam.tf:15-27
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/bc-aws-iam-45
+
+		15 | resource "aws_iam_role_policy" "libra" {
+		16 |   name = "libra-insecure-policy"
+		17 |   role = aws_iam_role.libra.id
+		18 | 
+		19 |   policy = jsonencode({
+		20 |     Version = "2012-10-17"
+		21 |     Statement = [{
+		22 |       Effect   = "Allow"
+		23 |       Action   = "*"
+		24 |       Resource = "*"
+		25 |     }]
+		26 |   })
+		27 | }
+
+Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"
+	FAILED for resource: aws_security_group.libra_web
+	File: /security.tf:3-46
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/networking-1-port-security
+
+		3  | resource "aws_security_group" "libra_web" {
+		4  |   name        = "libra-web-security-group"
+		5  |   description = "Libra security assessment lab"
+		6  |   vpc_id      = aws_vpc.libra.id
+		7  | 
+		8  |   ingress {
+		9  |     description = "HTTP access"
+		10 |     from_port   = 80
+		11 |     to_port     = 80
+		12 |     protocol    = "tcp"
+		13 |     cidr_blocks = ["0.0.0.0/0"]
+		14 |   }
+		15 | 
+		16 |   ingress {
+		17 |     description = "Insecure SSH access for lab"
+		18 |     from_port   = 22
+		19 |     to_port     = 22
+		20 |     protocol    = "tcp"
+		21 |     cidr_blocks = ["0.0.0.0/0"]
+		22 |   }
+		23 | 
+		24 |   ingress {
+		25 |     description = "Insecure backend access for lab"
+		26 |     from_port   = 5000
+		27 |     to_port     = 5000
+		28 |     protocol    = "tcp"
+		29 |     cidr_blocks = ["0.0.0.0/0"]
+		30 |   }
+		31 | 
+		32 |   ingress {
+		33 |     description = "Insecure MongoDB access for lab"
+		34 |     from_port   = 27017
+		35 |     to_port     = 27017
+		36 |     protocol    = "tcp"
+		37 |     cidr_blocks = ["0.0.0.0/0"]
+		38 |   }
+		39 | 
+		40 |   egress {
+		41 |     from_port   = 0
+		42 |     to_port     = 0
+		43 |     protocol    = "-1"
+		44 |     cidr_blocks = ["0.0.0.0/0"]
+		45 |   }
+		46 | }
+
+Check: CKV_AWS_260: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+	FAILED for resource: aws_security_group.libra_web
+	File: /security.tf:3-46
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-networking-policies/ensure-aws-security-groups-do-not-allow-ingress-from-00000-to-port-80
+
+		3  | resource "aws_security_group" "libra_web" {
+		4  |   name        = "libra-web-security-group"
+		5  |   description = "Libra security assessment lab"
+		6  |   vpc_id      = aws_vpc.libra.id
+		7  | 
+		8  |   ingress {
+		9  |     description = "HTTP access"
+		10 |     from_port   = 80
+		11 |     to_port     = 80
+		12 |     protocol    = "tcp"
+		13 |     cidr_blocks = ["0.0.0.0/0"]
+		14 |   }
+		15 | 
+		16 |   ingress {
+		17 |     description = "Insecure SSH access for lab"
+		18 |     from_port   = 22
+		19 |     to_port     = 22
+		20 |     protocol    = "tcp"
+		21 |     cidr_blocks = ["0.0.0.0/0"]
+		22 |   }
+		23 | 
+		24 |   ingress {
+		25 |     description = "Insecure backend access for lab"
+		26 |     from_port   = 5000
+		27 |     to_port     = 5000
+		28 |     protocol    = "tcp"
+		29 |     cidr_blocks = ["0.0.0.0/0"]
+		30 |   }
+		31 | 
+		32 |   ingress {
+		33 |     description = "Insecure MongoDB access for lab"
+		34 |     from_port   = 27017
+		35 |     to_port     = 27017
+		36 |     protocol    = "tcp"
+		37 |     cidr_blocks = ["0.0.0.0/0"]
+		38 |   }
+		39 | 
+		40 |   egress {
+		41 |     from_port   = 0
+		42 |     to_port     = 0
+		43 |     protocol    = "-1"
+		44 |     cidr_blocks = ["0.0.0.0/0"]
+		45 |   }
+		46 | }
+
+Check: CKV_AWS_53: "Ensure S3 bucket has block public ACLS enabled"
+	FAILED for resource: aws_s3_bucket_public_access_block.libra
+	File: /storage.tf:10-17
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/bc-aws-s3-19
+
+		10 | resource "aws_s3_bucket_public_access_block" "libra" {
+		11 |   bucket = aws_s3_bucket.libra_documents.id
+		12 | 
+		13 |   block_public_acls       = false
+		14 |   block_public_policy     = false
+		15 |   ignore_public_acls      = false
+		16 |   restrict_public_buckets = false
+		17 | }
+

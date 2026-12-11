@@ -8,6 +8,60 @@ resource "aws_vpc" "libra" {
   }
 }
 
+# Restrict the VPC default security group by leaving ingress and egress empty
+resource "aws_default_security_group" "libra_default" {
+  vpc_id = aws_vpc.libra.id
+
+  tags = {
+    Name = "libra-default-sg-restricted"
+  }
+}
+
+resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
+  name              = "/aws/vpc/libra-flow-logs"
+  retention_in_days = 365
+  kms_key_id        = aws_kms_key.libra_s3.arn
+}
+
+resource "aws_iam_role" "vpc_flow_logs" {
+  name = "libra-vpc-flow-logs-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "vpc-flow-logs.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "vpc_flow_logs" {
+  name = "libra-vpc-flow-logs-policy"
+  role = aws_iam_role.vpc_flow_logs.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogGroups",
+        "logs:DescribeLogStreams"
+      ]
+      Resource = "${aws_cloudwatch_log_group.vpc_flow_logs.arn}:*"
+    }]
+  })
+}
+
+resource "aws_flow_log" "libra" {
+  iam_role_arn    = aws_iam_role.vpc_flow_logs.arn
+  log_destination = aws_cloudwatch_log_group.vpc_flow_logs.arn
+  traffic_type    = "ALL"
+  vpc_id          = aws_vpc.libra.id
+}
+
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.libra.id
   cidr_block              = "10.0.1.0/24"

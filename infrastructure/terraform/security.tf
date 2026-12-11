@@ -1,46 +1,50 @@
-# Intentionally insecure baseline configuration for A4 Checkov assessment.
-# Do not deploy this configuration to AWS.
+# Remediated security group configuration for Libra (least-privilege network rules)
 resource "aws_security_group" "libra_web" {
   name        = "libra-web-security-group"
-  description = "Libra security assessment lab"
+  description = "Libra application security group with least-privilege rules"
   vpc_id      = aws_vpc.libra.id
 
   ingress {
-    description = "HTTP access"
-    from_port   = 80
-    to_port     = 80
+    description = "HTTPS access from internal VPC"
+    from_port   = 443
+    to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["10.0.0.0/16"]
   }
 
   ingress {
-    description = "Insecure SSH access for lab"
+    description = "Restricted SSH access from trusted admin IP only"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.admin_cidr]
   }
 
   ingress {
-    description = "Insecure backend access for lab"
+    description = "Internal Express backend API access within VPC only"
     from_port   = 5000
     to_port     = 5000
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["10.0.0.0/16"]
   }
 
   ingress {
-    description = "Insecure MongoDB access for lab"
+    description = "Internal MongoDB access within VPC only"
     from_port   = 27017
     to_port     = 27017
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["10.0.0.0/16"]
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow outbound HTTPS traffic within VPC"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  tags = {
+    Name = "libra-web-security-group"
   }
 }
