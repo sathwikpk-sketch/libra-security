@@ -25,13 +25,13 @@ jobs:
       - name: Build frontend image
         run: docker build -t libra-frontend:ci ./frontend
       - name: Trivy scan backend (report only)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: libra-backend:ci
           severity: HIGH,CRITICAL
           exit-code: "0"
       - name: Trivy scan frontend (report only)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: libra-frontend:ci
           severity: HIGH,CRITICAL

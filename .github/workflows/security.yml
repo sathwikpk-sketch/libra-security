@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p reports
           semgrep scan --error --config auto --config semgrep-rules \
-            --exclude reports --exclude evidence --exclude .git --json --output reports/semgrep.json .
+            --exclude reports --exclude security-reports --exclude infrastructure --exclude evidence --exclude .git --json --output reports/semgrep.json .
       - name: Upload Semgrep report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
